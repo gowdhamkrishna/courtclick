@@ -42,7 +42,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           children: [
             _buildHeader(hasItems),
             if (!hasItems) _buildTabSelector(state),
-            _buildStatusFilters(hasItems),
+            _buildStatusFilters(state, hasItems),
             Expanded(
               child: filteredRequests.isEmpty
                   ? _buildEmptyState(context)
@@ -222,10 +222,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildStatusFilters(bool hasItems) {
+  Widget _buildStatusFilters(AppStateData state, bool hasItems) {
     if (_activeTab != 'All') return const SizedBox.shrink();
 
-    final state = ref.watch(appStateProvider);
     final signedCount = state.allRequests
         .where((r) => r.status == 'Signed')
         .length;
@@ -243,16 +242,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildFilterItem('Pending', 'Pending $pendingCount'),
-          _buildFilterItem('Signed', 'Signed $signedCount'),
-          _buildFilterItem('Failed', 'Failed $failedCount'),
+          _buildFilterItem('Pending', 'Pending $pendingCount', hasItems),
+          _buildFilterItem('Signed', 'Signed $signedCount', hasItems),
+          _buildFilterItem('Failed', 'Failed $failedCount', hasItems),
         ],
       ),
     );
   }
 
-  Widget _buildFilterItem(String value, String label) {
+  Widget _buildFilterItem(String value, String label, bool hasItems) {
     final isActive = _statusFilter == value;
+    Color fgColor;
+    if (isActive) {
+      fgColor = AppColors.textLightPurple;
+    } else {
+      fgColor = hasItems ? AppColors.accentLavender : AppColors.textGrey;
+    }
+
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -272,7 +278,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           style: AppTypography.inter(
             fontSize: 12.0,
             fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
-            color: isActive ? AppColors.textLightPurple : AppColors.textGrey,
+            color: fgColor,
           ),
         ),
       ),
@@ -391,19 +397,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           );
         }
         final request = requests[index];
-        return _buildRequestCard(context, request);
+        final isFirstCard =
+            requests.isNotEmpty && requests.first.id == request.id;
+        return _buildRequestCard(context, request, isFirstCard);
       },
     );
   }
 
-  Widget _buildRequestCard(BuildContext context, DocumentRequest request) {
-    final state = ref.watch(appStateProvider);
+  Widget _buildRequestCard(
+    BuildContext context,
+    DocumentRequest request,
+    bool isFirstCard,
+  ) {
     final isPending = request.status == 'Pending';
     final isSigned = request.status == 'Signed';
     final isFailed = request.status == 'Failed';
-    final isFirstCard =
-        state.allRequests.isNotEmpty &&
-        state.allRequests.first.id == request.id;
 
     Color statusBg = const Color(0xFFFFFBF2D5);
     Color statusFg = const Color(0xFFC27605);
