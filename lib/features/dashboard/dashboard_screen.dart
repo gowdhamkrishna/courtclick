@@ -38,7 +38,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _buildStatusBar(),
             _buildHeader(),
             _buildTabSelector(state),
             _buildStatusFilters(),
@@ -49,38 +48,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildStatusBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            '9:41',
-            style: AppTypography.inter(
-              fontSize: 12.0,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryDark,
-            ),
-          ),
-          Row(
-            children: [
-              Icon(
-                Icons.signal_cellular_4_bar,
-                size: 14.0,
-                color: AppColors.primaryDark,
-              ),
-              const SizedBox(width: 4.0),
-              Icon(Icons.wifi, size: 14.0, color: AppColors.primaryDark),
-              const SizedBox(width: 4.0),
-              Icon(Icons.battery_std, size: 14.0, color: AppColors.primaryDark),
-            ],
-          ),
-        ],
       ),
     );
   }
