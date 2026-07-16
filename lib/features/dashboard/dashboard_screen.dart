@@ -16,7 +16,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   String _activeTab = 'All';
-  String _statusFilter = 'Pending';
+  String _statusFilter = 'Signed';
 
   @override
   Widget build(BuildContext context) {
@@ -123,12 +123,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         .length;
 
     return Container(
-      height: 45.0,
+      height: 41.0,
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       decoration: BoxDecoration(
-        color: AppColors.surfaceWhite,
+        color: AppColors.tabBarBackground,
         borderRadius: BorderRadius.circular(8.0),
-        border: Border.all(color: AppColors.containerBorder, width: 1.0),
       ),
       child: Row(
         children: [
@@ -142,6 +141,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Widget _buildTabItem(String value, String label) {
     final isActive = _activeTab == value;
+    Color bg = Colors.transparent;
+    Color fg = AppColors.accentLavender;
+    if (isActive) {
+      if (value == 'All') {
+        bg = AppColors.activeTabAll;
+        fg = AppColors.textLightPurple;
+      } else if (value == 'Drafts') {
+        bg = AppColors.activeTabAll;
+        fg = AppColors.textLightPurple;
+      } else {
+        bg = AppColors.esignRequestsBackground;
+        fg = AppColors.textLightPurple;
+      }
+    } else {
+      bg = AppColors.textLightPurple;
+      fg = AppColors.accentLavender;
+    }
+
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -150,17 +167,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           });
         },
         child: Container(
+          height: 25.0,
+          margin: const EdgeInsets.symmetric(horizontal: 4.0),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isActive ? AppColors.accentBurgundy : Colors.transparent,
-            borderRadius: BorderRadius.circular(7.0),
+            color: bg,
+            borderRadius: BorderRadius.circular(4.0),
           ),
           child: Text(
             label,
             style: AppTypography.inter(
               fontSize: 12.0,
               fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? AppColors.surfaceWhite : AppColors.textGrey,
+              color: fg,
             ),
           ),
         ),
@@ -171,44 +190,55 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget _buildStatusFilters() {
     if (_activeTab != 'All') return const SizedBox.shrink();
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+    final state = ref.watch(appStateProvider);
+    final signedCount = state.allRequests
+        .where((r) => r.status == 'Signed')
+        .length;
+    final pendingCount = state.allRequests
+        .where((r) => r.status == 'Pending')
+        .length;
+    final failedCount = state.allRequests
+        .where((r) => r.status == 'Failed')
+        .length;
+
+    return Container(
+      height: 49.0,
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _buildFilterItem('Pending'),
-          _buildFilterItem('Failed'),
-          _buildFilterItem('Signed'),
+          _buildFilterItem('Signed', 'Signed ($signedCount)'),
+          _buildFilterItem('Pending', 'Pending ($pendingCount)'),
+          _buildFilterItem('Failed', 'Failed ($failedCount)'),
         ],
       ),
     );
   }
 
-  Widget _buildFilterItem(String status) {
-    final isActive = _statusFilter == status;
+  Widget _buildFilterItem(String value, String label) {
+    final isActive = _statusFilter == value;
     return GestureDetector(
       onTap: () {
         setState(() {
-          _statusFilter = status;
+          _statusFilter = value;
         });
       },
-      child: Column(
-        children: [
-          Text(
-            status,
-            style: AppTypography.inter(
-              fontSize: 14.0,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? AppColors.accentBurgundy : AppColors.textGrey,
-            ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        decoration: BoxDecoration(
+          color: isActive
+              ? AppColors.statusFilterActiveBackground
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(6.0),
+        ),
+        child: Text(
+          label,
+          style: AppTypography.inter(
+            fontSize: 12.0,
+            fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+            color: isActive ? AppColors.textLightPurple : AppColors.textGrey,
           ),
-          const SizedBox(height: 4.0),
-          Container(
-            height: 2.0,
-            width: 40.0,
-            color: isActive ? AppColors.accentBurgundy : Colors.transparent,
-          ),
-        ],
+        ),
       ),
     );
   }

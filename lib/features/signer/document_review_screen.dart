@@ -152,7 +152,7 @@ class DocumentReviewScreen extends ConsumerWidget {
             ElevatedButton(
               onPressed: () => _openPaymentBottomSheet(context),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accentBurgundy,
+                backgroundColor: AppColors.buttonDarkPurple,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20.0),
                 ),

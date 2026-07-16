@@ -144,7 +144,7 @@ class _PaymentBottomSheetState extends ConsumerState<PaymentBottomSheet> {
               child: ElevatedButton(
                 onPressed: _startPaymentProcess,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryDark,
+                  backgroundColor: AppColors.buttonDarkPurple,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8.0),
                   ),
@@ -179,12 +179,12 @@ class _PaymentBottomSheetState extends ConsumerState<PaymentBottomSheet> {
         padding: const EdgeInsets.all(16.0),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.accentBurgundy.withOpacity(0.05)
+              ? AppColors.buttonDarkPurple.withOpacity(0.05)
               : AppColors.surfaceWhite,
           borderRadius: BorderRadius.circular(10.0),
           border: Border.all(
             color: isSelected
-                ? AppColors.accentBurgundy
+                ? AppColors.buttonDarkPurple
                 : AppColors.containerBorder,
             width: 1.5,
           ),
@@ -200,7 +200,7 @@ class _PaymentBottomSheetState extends ConsumerState<PaymentBottomSheet> {
                     style: AppTypography.inter(
                       fontSize: 13.0,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primaryDark,
+                      color: AppColors.textDarkValue,
                     ),
                   ),
                   const SizedBox(height: 4.0),
@@ -352,7 +352,7 @@ class _PaymentBottomSheetState extends ConsumerState<PaymentBottomSheet> {
               child: ElevatedButton(
                 onPressed: () => _navigateToAadhaar(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryDark,
+                  backgroundColor: AppColors.buttonDarkPurple,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8.0),
                   ),
@@ -394,7 +394,7 @@ class _PaymentBottomSheetState extends ConsumerState<PaymentBottomSheet> {
             style: AppTypography.inter(
               fontSize: 12.0,
               fontWeight: FontWeight.w600,
-              color: AppColors.primaryDark,
+              color: AppColors.textDarkValue,
             ),
           ),
         ],

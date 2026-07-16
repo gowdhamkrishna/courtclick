@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  /// Palette sampled from the supplied Court Click mobile screens.
-  static const Color background = Color(0xFFF7F7F7);
-  static const Color canvas = Color(0xFFF6F6F6);
-  static const Color headerBurgundy = Color(0xFF59142F);
-  static const Color ink = Color(0xFF160A10);
-  static const Color softLilac = Color(0xFFF0EDF0);
-  static const Color mutedText = Color(0xFF777277);
+  static const Color background = Color(0xFFF5F5F5);
   static const Color primaryDark = Color(0xFF11060C);
   static const Color accentBurgundy = Color(0xFF77154E);
   static const Color accentDarkPurple = Color(0xFF50223C);
@@ -22,4 +16,15 @@ class AppColors {
   static const Color surfaceWhite = Color(0xFFFFFFFF);
   static const Color textLightPurple = Color(0xFFEDE8EB);
   static const Color lightGrey = Color(0xFFFCFCFC);
+
+  static const Color tabBarBackground = Color(0xFF1F0D19);
+  static const Color activeTabAll = Color(0xFF6E5773);
+  static const Color esignRequestsBackground = Color(0xFF50223C);
+  static const Color textDarkValue = Color(0xFF1F0D19);
+  static const Color fieldFill = Color(0xFFFFF8F8F8);
+  static const Color buttonDarkPurple = Color(0xFF50223C);
+  static const Color otpResendDark = Color(0xFF340721);
+
+  static const Color headerBurgundy = Color(0xFF77154E);
+  static const Color statusFilterActiveBackground = Color(0xFF77154E);
 }

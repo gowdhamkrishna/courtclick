@@ -185,7 +185,7 @@ class _OtpVerificationModalState extends ConsumerState<OtpVerificationModal> {
                     fontWeight: FontWeight.w600,
                     color: _countdownSeconds > 0
                         ? AppColors.textGrey
-                        : AppColors.accentBurgundy,
+                        : AppColors.otpResendDark,
                   ),
                 ),
               ),
@@ -219,7 +219,7 @@ class _OtpVerificationModalState extends ConsumerState<OtpVerificationModal> {
                 child: ElevatedButton(
                   onPressed: _confirmOtp,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryDark,
+                    backgroundColor: AppColors.buttonDarkPurple,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8.0),
                     ),

@@ -169,7 +169,7 @@ class InvitationDetailsScreen extends ConsumerWidget {
                     style: AppTypography.inter(
                       fontSize: 12.0,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryDark,
+                      color: AppColors.textDarkValue,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -230,7 +230,7 @@ class InvitationDetailsScreen extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: isSigned
                             ? AppColors.successGreen.withOpacity(0.1)
-                            : AppColors.highlightOrange.withOpacity(0.1),
+                            : AppColors.containerFill,
                         borderRadius: BorderRadius.circular(4.0),
                       ),
                       child: Text(
@@ -240,7 +240,7 @@ class InvitationDetailsScreen extends ConsumerWidget {
                           fontWeight: FontWeight.w700,
                           color: isSigned
                               ? AppColors.successGreen
-                              : AppColors.highlightOrange,
+                              : AppColors.textGrey,
                         ),
                       ),
                     )
@@ -249,7 +249,7 @@ class InvitationDetailsScreen extends ConsumerWidget {
                       style: AppTypography.inter(
                         fontSize: 12.0,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.primaryDark,
+                        color: AppColors.textDarkValue,
                       ),
                       textAlign: TextAlign.end,
                     ),

@@ -181,7 +181,7 @@ class _AadhaarVerificationModalState
                 child: ElevatedButton(
                   onPressed: _verifyAadhaar,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryDark,
+                    backgroundColor: AppColors.buttonDarkPurple,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8.0),
                     ),
