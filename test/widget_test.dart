@@ -12,7 +12,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('eSign'), findsOneWidget);
+    expect(find.text('eSign History'), findsOneWidget);
     expect(find.byType(DashboardScreen), findsOneWidget);
   });
 }
