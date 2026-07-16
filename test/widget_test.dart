@@ -5,12 +5,10 @@ import 'package:courtclick/main.dart';
 import 'package:courtclick/features/dashboard/dashboard_screen.dart';
 
 void main() {
-  testWidgets('renders eSign dashboard and verifies main header', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: CourtClickApp(),
-      ),
-    );
+  testWidgets('renders eSign dashboard and verifies main header', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: CourtClickApp()));
 
     await tester.pumpAndSettle();
 

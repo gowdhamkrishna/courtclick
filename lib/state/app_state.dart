@@ -210,23 +210,14 @@ class AppStateNotifier extends StateNotifier<AppStateData> {
       phone: '9876543210',
       email: 'robin@gmail.com',
     );
-    final ajith = Signatory(
-      id: '2',
-      name: 'Ajith S',
-      company: 'Ajith Corp',
-      gender: 'Male',
-      phone: '9876543211',
-      email: 'ajith@gmail.com',
-    );
-
     final req1 = DocumentRequest(
       id: 'req_1',
       title: 'Robin D/Petition/01_July_2025',
       type: 'Petition',
       initiatorName: 'Vinayak Ram',
       createdDate: '01/Jul/2025',
-      status: 'Signed',
-      dateSigned: '21/Jul/2025',
+      status: 'Pending',
+      dateSigned: '--/--/----',
       signatories: [robin],
       signatureBoxes: [
         SignatureBox(
@@ -243,17 +234,17 @@ class AppStateNotifier extends StateNotifier<AppStateData> {
 
     final req2 = DocumentRequest(
       id: 'req_2',
-      title: 'Ajith S/Vakalat/12_July_2025',
-      type: 'Vakalat',
+      title: 'Robin D/Petition/01_July_2025',
+      type: 'Petition',
       initiatorName: 'Vinayak Ram',
       createdDate: '12/Jul/2025',
       status: 'Pending',
       dateSigned: '--/--/----',
-      signatories: [ajith],
+      signatories: [robin],
       signatureBoxes: [
         SignatureBox(
-          signatoryId: '2',
-          signatoryName: 'Ajith S',
+          signatoryId: '1',
+          signatoryName: 'Robin D',
           x: 150,
           y: 400,
           pageIndex: 0,
@@ -263,7 +254,27 @@ class AppStateNotifier extends StateNotifier<AppStateData> {
       amount: '1500',
     );
 
-    state = state.copyWith(allRequests: [req1, req2]);
+    final signedRequest = req1.copyWith(
+      id: 'req_3',
+      status: 'Signed',
+      dateSigned: '21/Jul/2025',
+    );
+    final failedRequest = req2.copyWith(id: 'req_4', status: 'Failed');
+    // The design includes three entries in each history state. Keeping sample
+    // data at that density prevents the history UI from looking artificially
+    // empty on its first launch.
+    state = state.copyWith(
+      allRequests: [
+        req1,
+        req2,
+        req1.copyWith(id: 'req_5'),
+        signedRequest,
+        signedRequest.copyWith(id: 'req_6'),
+        signedRequest.copyWith(id: 'req_7'),
+        failedRequest,
+        failedRequest.copyWith(id: 'req_8'),
+      ],
+    );
   }
 
   void resetDraft() {

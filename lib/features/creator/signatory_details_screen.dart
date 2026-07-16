@@ -311,42 +311,32 @@ class _SignatoryDetailsScreenState
   }
 
   Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.arrow_back_ios,
-                  size: 16.0,
-                  color: AppColors.primaryDark,
-                ),
-                const SizedBox(width: 4.0),
-                Text(
-                  'Back',
-                  style: AppTypography.inter(
-                    fontSize: 14.0,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryDark,
-                  ),
-                ),
-              ],
+    return Container(
+      height: 56.0,
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      color: AppColors.headerBurgundy,
+      alignment: Alignment.centerLeft,
+      child: GestureDetector(
+        onTap: () => Navigator.pop(context),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              size: 18.0,
+              color: Colors.white,
             ),
-          ),
-          Text(
-            'Signatory Details',
-            style: AppTypography.urbanist(
-              fontSize: 18.0,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryDark,
+            const SizedBox(width: 7.0),
+            Text(
+              'Back',
+              style: AppTypography.inter(
+                fontSize: 15.0,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
             ),
-          ),
-          const SizedBox(width: 48.0),
-        ],
+          ],
+        ),
       ),
     );
   }
