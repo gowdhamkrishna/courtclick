@@ -17,38 +17,55 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   String _activeTab = 'All';
   String _statusFilter = 'Signed';
+  int _currentTabIndex = 2;
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appStateProvider);
-    final filteredRequests = state.allRequests.where((req) {
-      if (_activeTab == 'Drafts') {
-        return req.status == 'Draft';
-      }
-      if (_activeTab == 'eSign Requests') {
-        return req.status == 'Pending';
-      }
-      return req.status.toLowerCase() == _statusFilter.toLowerCase();
-    }).toList();
+    final pendingCount = state.allRequests
+        .where((r) => r.status == 'Pending')
+        .length;
+
+    Widget bodyContent;
+    if (_currentTabIndex == 2) {
+      final filteredRequests = state.allRequests.where((req) {
+        if (_activeTab == 'Drafts') {
+          return req.status == 'Draft';
+        }
+        if (_activeTab == 'eSign Requests') {
+          return req.status == 'Pending';
+        }
+        return req.status.toLowerCase() == _statusFilter.toLowerCase();
+      }).toList();
+
+      bodyContent = Column(
+        children: [
+          _buildHeader(),
+          _buildTabSelector(state),
+          _buildStatusFilters(),
+          Expanded(
+            child: filteredRequests.isEmpty
+                ? _buildEmptyState(context)
+                : _buildRequestList(filteredRequests),
+          ),
+        ],
+      );
+    } else if (_currentTabIndex == 4) {
+      bodyContent = _buildMoreOptionsContent();
+    } else {
+      String tabName = 'Timer';
+      if (_currentTabIndex == 1) tabName = 'Docs';
+      if (_currentTabIndex == 3) tabName = 'Lists';
+      bodyContent = _buildMockTabContent(tabName);
+    }
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.background,
-      drawer: _buildMoreOptionsDrawer(context),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            _buildTabSelector(state),
-            _buildStatusFilters(),
-            Expanded(
-              child: filteredRequests.isEmpty
-                  ? _buildEmptyState(context)
-                  : _buildRequestList(filteredRequests),
-            ),
-          ],
-        ),
-      ),
+      backgroundColor: _currentTabIndex == 4
+          ? AppColors.primaryDark
+          : AppColors.background,
+      body: SafeArea(child: bodyContent),
+      bottomNavigationBar: _buildBottomNavigationBar(pendingCount),
     );
   }
 
@@ -103,7 +120,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   size: 22.0,
                   color: AppColors.primaryDark,
                 ),
-                onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                onPressed: () {
+                  setState(() {
+                    _currentTabIndex = 4;
+                  });
+                },
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
               ),
@@ -763,153 +784,311 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildMoreOptionsDrawer(BuildContext context) {
-    return Drawer(
-      width: 280.0,
-      backgroundColor: AppColors.surfaceWhite,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'More Options',
-                    style: AppTypography.urbanist(
-                      fontSize: 20.0,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryDark,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: AppColors.primaryDark),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(color: AppColors.dividerGrey, height: 1.0),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                children: [
-                  _buildDrawerItem(Icons.dashboard_outlined, 'Live board'),
-                  _buildDrawerItem(
-                    Icons.draw_outlined,
-                    'eSign',
-                    isActive: true,
-                  ),
-                  _buildDrawerItem(
-                    Icons.credit_card_outlined,
-                    'Plans & Pricing',
-                  ),
-                  _buildDrawerItem(Icons.security_outlined, 'Security'),
-                  _buildDrawerItem(Icons.settings_outlined, 'Settings'),
-                  _buildDrawerItem(Icons.support_agent_outlined, 'Support'),
-                  _buildDrawerItem(Icons.gavel_outlined, 'Legal'),
-                ],
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.all(16.0),
-              padding: const EdgeInsets.all(16.0),
-              decoration: BoxDecoration(
-                color: AppColors.primaryDark,
-                borderRadius: BorderRadius.circular(12.0),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Go Pro Plus',
-                    style: AppTypography.urbanist(
-                      fontSize: 15.0,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.surfaceWhite,
-                    ),
-                  ),
-                  const SizedBox(height: 4.0),
-                  Text(
-                    '“More features for you”',
-                    style: AppTypography.inter(
-                      fontSize: 11.0,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textLightPurple,
-                    ),
-                  ),
-                  const SizedBox(height: 12.0),
-                  ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.accentBurgundy,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0,
-                        vertical: 8.0,
-                      ),
-                      elevation: 0.0,
-                    ),
-                    child: Text(
-                      'View Plans',
+  Widget _buildBottomNavigationBar(int pendingCount) {
+    return Container(
+      height: 64.0,
+      decoration: const BoxDecoration(
+        color: Color(0xFF11060C),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16.0)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _buildBottomTabItem(0, Icons.access_time, 'Timer'),
+          _buildBottomTabItem(1, Icons.description_outlined, 'Docs'),
+          _buildBottomTabItem(
+            2,
+            Icons.rate_review_outlined,
+            'eSign',
+            showBadge: true,
+            badgeCount: pendingCount,
+          ),
+          _buildBottomTabItem(3, Icons.format_list_bulleted, 'Lists'),
+          _buildBottomTabItem(4, Icons.more_horiz, 'More'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomTabItem(
+    int index,
+    IconData icon,
+    String label, {
+    bool showBadge = false,
+    int badgeCount = 0,
+  }) {
+    final isActive = _currentTabIndex == index;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _currentTabIndex = index;
+        });
+      },
+      child: Container(
+        color: Colors.transparent,
+        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
+        child: isActive
+            ? Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF50223C),
+                  borderRadius: BorderRadius.circular(20.0),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, color: Colors.white, size: 18.0),
+                    const SizedBox(width: 6.0),
+                    Text(
+                      label,
                       style: AppTypography.inter(
                         fontSize: 12.0,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.surfaceWhite,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
                       ),
                     ),
-                  ),
+                  ],
+                ),
+              )
+            : Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(icon, color: Colors.white.withOpacity(0.5), size: 22.0),
+                  if (showBadge && badgeCount > 0)
+                    Positioned(
+                      right: -6.0,
+                      top: -6.0,
+                      child: Container(
+                        padding: const EdgeInsets.all(4.0),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFD67252),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '$badgeCount',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 7.0,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: ListTile(
-                leading: const Icon(Icons.logout, color: Colors.red),
-                title: Text(
-                  'Log Out',
-                  style: AppTypography.inter(
-                    fontSize: 14.0,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.red,
-                  ),
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                },
-              ),
-            ),
-          ],
+      ),
+    );
+  }
+
+  Widget _buildMockTabContent(String tabName) {
+    return Center(
+      child: Text(
+        '$tabName Content Placeholder',
+        style: AppTypography.inter(
+          fontSize: 16.0,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textGrey,
         ),
       ),
     );
   }
 
-  Widget _buildDrawerItem(
-    IconData icon,
-    String title, {
-    bool isActive = false,
-  }) {
-    return ListTile(
-      leading: Icon(
-        icon,
-        color: isActive ? AppColors.accentBurgundy : AppColors.textGrey,
-      ),
-      title: Text(
-        title,
-        style: AppTypography.inter(
-          fontSize: 14.0,
-          fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-          color: isActive ? AppColors.accentBurgundy : AppColors.primaryDark,
+  Widget _buildMoreOptionsContent() {
+    return Column(
+      children: [
+        _buildMoreOptionsHeader(),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 24.0),
+            child: Column(
+              children: [
+                const SizedBox(height: 16.0),
+                _buildMoreOptionItem(
+                  Icons.dashboard_customize_outlined,
+                  'Live board',
+                ),
+                _buildMoreOptionItem(Icons.draw_outlined, 'eSign'),
+                _buildMoreOptionItem(
+                  Icons.credit_card_outlined,
+                  'Plans & Pricing',
+                ),
+                _buildMoreOptionItem(Icons.security_outlined, 'Security'),
+                _buildMoreOptionItem(Icons.settings_outlined, 'Settings'),
+                _buildMoreOptionItem(
+                  Icons.chat_bubble_outline_outlined,
+                  'Support',
+                ),
+                _buildMoreOptionItem(Icons.gavel_outlined, 'Legal'),
+                const SizedBox(height: 16.0),
+                _buildGoProPlusBanner(),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMoreOptionsHeader() {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF1F0D19), Color(0xFF3A162B)],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
         ),
       ),
-      onTap: () {
-        Navigator.pop(context);
-      },
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _currentTabIndex = 2;
+              });
+            },
+            child: const Icon(
+              Icons.chevron_left,
+              size: 28.0,
+              color: Colors.white,
+            ),
+          ),
+          Text(
+            'More Options',
+            style: AppTypography.urbanist(
+              fontSize: 18.0,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _currentTabIndex = 2;
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12.0,
+                vertical: 6.0,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(20.0),
+                border: Border.all(color: Colors.white.withOpacity(0.2)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.logout, size: 14.0, color: Colors.white),
+                  const SizedBox(width: 6.0),
+                  Text(
+                    'Log Out',
+                    style: AppTypography.inter(
+                      fontSize: 12.0,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMoreOptionItem(IconData icon, String title) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 16.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFF220D1A),
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      child: ListTile(
+        leading: Icon(icon, color: Colors.white, size: 20.0),
+        title: Text(
+          title,
+          style: AppTypography.inter(
+            fontSize: 14.0,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
+        ),
+        trailing: const Icon(
+          Icons.chevron_right,
+          color: Colors.white,
+          size: 20.0,
+        ),
+        onTap: () {},
+      ),
+    );
+  }
+
+  Widget _buildGoProPlusBanner() {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.0),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFE57C58), Color(0xFFAC5D95)],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8.0),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.diamond_outlined,
+              size: 20.0,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(width: 12.0),
+          Text(
+            'Go Pro Plus',
+            style: AppTypography.urbanist(
+              fontSize: 16.0,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const Spacer(),
+          ElevatedButton(
+            onPressed: () {},
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1F0D19),
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 8.0,
+              ),
+              elevation: 0.0,
+            ),
+            child: Text(
+              'View Plans',
+              style: AppTypography.inter(
+                fontSize: 12.0,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
