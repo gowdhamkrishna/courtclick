@@ -13,6 +13,8 @@ class SignaturePlacementScreen extends ConsumerStatefulWidget {
       _SignaturePlacementScreenState();
 }
 
+class _SignatoryPlacementScreenState {}
+
 class _SignaturePlacementScreenState
     extends ConsumerState<SignaturePlacementScreen> {
   String? _selectedSignatoryId;
@@ -100,68 +102,41 @@ class _SignaturePlacementScreenState
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8.0),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              sig.name,
-                              style: AppTypography.inter(
-                                fontSize: 13.0,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primaryDark,
-                              ),
-                            ),
-                            Text(
-                              '${sig.phone} | ${sig.email}',
-                              style: AppTypography.inter(
-                                fontSize: 11.0,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.textGrey,
-                              ),
-                            ),
-                          ],
+                        const SizedBox(width: 10.0),
+                        Text(
+                          sig.name,
+                          style: AppTypography.inter(
+                            fontSize: 14.0,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryDark,
+                          ),
                         ),
                       ],
                     ),
                   );
                 }).toList(),
-                const SizedBox(height: 16.0),
-                const Divider(color: AppColors.dividerGrey, height: 1.0),
-                const SizedBox(height: 12.0),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Signature box placement is mandatory',
+                const SizedBox(height: 24.0),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.buttonDarkPurple,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14.0),
+                      elevation: 0.0,
+                    ),
+                    child: Text(
+                      'Understand',
                       style: AppTypography.inter(
-                        fontSize: 11.0,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.red,
+                        fontSize: 14.0,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.surfaceWhite,
                       ),
                     ),
-                    ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryDark,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.0),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16.0,
-                          vertical: 10.0,
-                        ),
-                      ),
-                      child: Text(
-                        'Add Sign Box',
-                        style: AppTypography.inter(
-                          fontSize: 12.0,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.surfaceWhite,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -173,15 +148,19 @@ class _SignaturePlacementScreenState
 
   void _saveRequest() {
     final state = ref.read(appStateProvider);
-    final placedIds = state.placedSignatureBoxes
-        .map((b) => b.signatoryId)
-        .toSet();
-    final missing = state.currentDraftSignatories
-        .where((sig) => !placedIds.contains(sig.id))
-        .toList();
+    final missingSignatories = <Signatory>[];
 
-    if (missing.isNotEmpty) {
-      _showWarningBottomSheet(missing);
+    for (final sig in state.currentDraftSignatories) {
+      final hasBox = state.placedSignatureBoxes.any(
+        (b) => b.signatoryId == sig.id,
+      );
+      if (!hasBox) {
+        missingSignatories.add(sig);
+      }
+    }
+
+    if (missingSignatories.isNotEmpty) {
+      _showWarningBottomSheet(missingSignatories);
       return;
     }
 
@@ -200,15 +179,6 @@ class _SignaturePlacementScreenState
     final signatories = state.currentDraftSignatories;
     final activeBoxes = state.placedSignatureBoxes;
 
-    final selectedSignatory =
-        signatories.isNotEmpty && _selectedSignatoryId != null
-        ? signatories.firstWhere((s) => s.id == _selectedSignatoryId)
-        : null;
-
-    final positionsCount = activeBoxes
-        .where((b) => b.signatoryId == _selectedSignatoryId)
-        .length;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -216,7 +186,6 @@ class _SignaturePlacementScreenState
           children: [
             _buildHeader(),
             _buildSignatoryHorizontalList(signatories, activeBoxes),
-            _buildNotificationBanner(selectedSignatory, positionsCount),
             Expanded(child: _buildCanvasArea(activeBoxes)),
             _buildActionButtons(),
           ],
@@ -226,41 +195,39 @@ class _SignaturePlacementScreenState
   }
 
   Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+    return Container(
+      color: AppColors.tabBarBackground,
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           GestureDetector(
             onTap: () => Navigator.pop(context),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.arrow_back_ios,
-                  size: 16.0,
-                  color: AppColors.primaryDark,
-                ),
-                const SizedBox(width: 4.0),
+                const Icon(Icons.arrow_back, size: 20.0, color: Colors.white),
+                const SizedBox(width: 8.0),
                 Text(
                   'Back',
                   style: AppTypography.inter(
-                    fontSize: 14.0,
+                    fontSize: 16.0,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primaryDark,
+                    color: Colors.white,
                   ),
                 ),
               ],
             ),
           ),
           Text(
-            'Mark Signing Box',
+            'Mark Sign Box',
             style: AppTypography.urbanist(
               fontSize: 18.0,
               fontWeight: FontWeight.w700,
-              color: AppColors.primaryDark,
+              color: Colors.white,
             ),
           ),
-          const SizedBox(width: 48.0),
+          const Icon(Icons.more_vert, color: Colors.white, size: 20.0),
         ],
       ),
     );
@@ -272,8 +239,9 @@ class _SignaturePlacementScreenState
   ) {
     final placedIds = boxes.map((b) => b.signatoryId).toSet();
 
-    return SizedBox(
-      height: 70.0,
+    return Container(
+      height: 90.0,
+      color: AppColors.tabBarBackground,
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 12.0),
         scrollDirection: Axis.horizontal,
@@ -296,67 +264,40 @@ class _SignaturePlacementScreenState
               ),
               child: Column(
                 children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        width: 38.0,
-                        height: 38.0,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected
-                                ? AppColors.accentBurgundy
-                                : Colors.transparent,
-                            width: 2.0,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: CircleAvatar(
-                          radius: 16.0,
-                          backgroundColor: isPlaced
-                              ? AppColors.successGreen
-                              : AppColors.accentLavender,
-                          child: Text(
-                            sig.name.isNotEmpty ? sig.name[0] : 'S',
-                            style: AppTypography.inter(
-                              fontSize: 12.0,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.surfaceWhite,
-                            ),
-                          ),
-                        ),
+                  Container(
+                    width: 44.0,
+                    height: 44.0,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isSelected
+                          ? Colors.white.withOpacity(0.1)
+                          : Colors.transparent,
+                      border: Border.all(
+                        color: isSelected
+                            ? Colors.white
+                            : Colors.white.withOpacity(0.4),
+                        width: isSelected ? 2.0 : 1.0,
                       ),
-                      if (isPlaced)
-                        Positioned(
-                          right: -2.0,
-                          top: -2.0,
-                          child: Container(
-                            padding: const EdgeInsets.all(1.0),
-                            decoration: const BoxDecoration(
-                              color: AppColors.successGreen,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.check,
-                              size: 10.0,
-                              color: AppColors.surfaceWhite,
-                            ),
-                          ),
-                        ),
-                    ],
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      sig.name.isNotEmpty ? sig.name[0] : 'S',
+                      style: AppTypography.inter(
+                        fontSize: 14.0,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 2.0),
+                  const SizedBox(height: 6.0),
                   Text(
                     sig.name.split(' ').first,
                     style: AppTypography.inter(
-                      fontSize: 10.0,
+                      fontSize: 11.0,
                       fontWeight: isSelected
                           ? FontWeight.w700
                           : FontWeight.w500,
-                      color: isSelected
-                          ? AppColors.accentBurgundy
-                          : AppColors.primaryDark,
+                      color: Colors.white,
                     ),
                   ),
                 ],
@@ -368,30 +309,7 @@ class _SignaturePlacementScreenState
     );
   }
 
-  Widget _buildNotificationBanner(Signatory? selected, int positionsCount) {
-    if (selected == null) return const SizedBox.shrink();
-    return Container(
-      width: double.infinity,
-      color: AppColors.surfaceWhite,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
-      alignment: Alignment.center,
-      child: Text(
-        'Total: $positionsCount signing positions added for ${selected.name}',
-        style: AppTypography.inter(
-          fontSize: 12.0,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textDarkGrey,
-        ),
-      ),
-    );
-  }
-
   Widget _buildCanvasArea(List<SignatureBox> boxes) {
-    final state = ref.read(appStateProvider);
-    final hasPlacedForSelected = boxes.any(
-      (b) => b.signatoryId == _selectedSignatoryId,
-    );
-
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       decoration: BoxDecoration(
@@ -418,9 +336,12 @@ class _SignaturePlacementScreenState
                 ...boxes
                     .map((box) => _buildDraggableSignatureBox(box))
                     .toList(),
-                if (!hasPlacedForSelected && _selectedSignatoryId != null)
-                  Center(child: _buildPlaceButtonPlaceholder()),
-                _buildHelpTooltip(),
+                Positioned(
+                  bottom: 20.0,
+                  left: 0,
+                  right: 0,
+                  child: Center(child: _buildPlaceButton()),
+                ),
               ],
             ),
           ),
@@ -429,174 +350,203 @@ class _SignaturePlacementScreenState
     );
   }
 
+  Widget _buildPlaceButton() {
+    return ElevatedButton.icon(
+      onPressed: _addSignBox,
+      icon: const Icon(Icons.draw_outlined, size: 16.0, color: Colors.white),
+      label: Text(
+        'Add Sign Box',
+        style: AppTypography.inter(
+          fontSize: 12.0,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.primaryDark,
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+        elevation: 4.0,
+      ),
+    );
+  }
+
   Widget _buildDocumentMockPage() {
     return Container(
       width: _canvasWidth,
       height: _canvasHeight,
-      color: AppColors.lightGrey,
+      color: Colors.white,
       padding: const EdgeInsets.all(16.0),
-      child: SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Align(
-              alignment: Alignment.center,
-              child: Text(
-                'IN THE DEBT RECOVERY TRIBUNAL',
-                style: AppTypography.urbanist(
-                  fontSize: 10.0,
-                  fontWeight: FontWeight.bold,
+      child: Stack(
+        children: [
+          Center(
+            child: Opacity(
+              opacity: 0.03,
+              child: Container(
+                width: 150.0,
+                height: 150.0,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.black, width: 2.0),
                 ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.gavel, size: 80.0, color: Colors.black),
               ),
             ),
-            Align(
-              alignment: Alignment.center,
-              child: Text(
-                'CP//KOB/2026',
-                style: AppTypography.urbanist(
-                  fontSize: 8.0,
-                  fontWeight: FontWeight.w600,
+          ),
+          SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 12.0),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Presented on :30-07-2023',
+                      style: AppTypography.inter(
+                        fontSize: 6.0,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black,
+                      ),
+                    ),
+                    Text(
+                      'WP(C) 28370/2023-Docket',
+                      style: AppTypography.inter(
+                        fontSize: 6.0,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ),
-            const SizedBox(height: 20.0),
-            Text(
-              'Applicant / Petitioner:',
-              style: AppTypography.inter(
-                fontSize: 8.0,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              'Vinayak Ram, legal counsel representing plaintiffs.',
-              style: AppTypography.inter(
-                fontSize: 8.0,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            const SizedBox(height: 10.0),
-            Text(
-              'Respondent(s):',
-              style: AppTypography.inter(
-                fontSize: 8.0,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              'State Bank of India, Ernakulam branch.',
-              style: AppTypography.inter(
-                fontSize: 8.0,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            const SizedBox(height: 24.0),
-            Text(
-              'I/We, the litigants below named, do hereby appoint and retain Akhil Suresh (K/576/2016), Advocate to appear, plead and act on my/our behalf in the above application/petition and all subsequent proceedings.',
-              style: AppTypography.inter(
-                fontSize: 8.0,
-                fontWeight: FontWeight.w400,
-                color: AppColors.textDarkGrey,
-              ),
-            ),
-            const SizedBox(height: 12.0),
-            Text(
-              'The address for services of all notices is Kaloor, Cochin - 682017.',
-              style: AppTypography.inter(
-                fontSize: 8.0,
-                fontWeight: FontWeight.w400,
-                color: AppColors.textDarkGrey,
-              ),
-            ),
-            const SizedBox(height: 48.0),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Container(
-                    width: 80.0,
-                    height: 1.0,
-                    color: AppColors.containerBorder,
-                  ),
-                  const SizedBox(height: 4.0),
-                  Text(
-                    'Litigant Signatures',
+                const Divider(color: Colors.black, height: 8.0, thickness: 0.5),
+                const SizedBox(height: 8.0),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(2.0),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.black, width: 0.5),
+                      ),
+                      child: const Icon(
+                        Icons.qr_code,
+                        size: 28.0,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2.0),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'E-FILING NO - EF-HCK-2025-073079',
                     style: AppTypography.inter(
                       fontSize: 6.0,
                       fontWeight: FontWeight.bold,
+                      color: Colors.black,
                     ),
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPlaceButtonPlaceholder() {
-    return ElevatedButton(
-      onPressed: _addSignBox,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.accentBurgundy,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.0),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-        elevation: 2.0,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.add, size: 16.0, color: AppColors.surfaceWhite),
-          const SizedBox(width: 8.0),
-          Text(
-            'Add Sign Box',
-            style: AppTypography.inter(
-              fontSize: 12.0,
-              fontWeight: FontWeight.w600,
-              color: AppColors.surfaceWhite,
+                ),
+                const SizedBox(height: 8.0),
+                Align(
+                  alignment: Alignment.center,
+                  child: Text(
+                    'BEFORE THE HON\'BLE HIGH COURT OF KERALA AT ERNAKULAM',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.inter(
+                      fontSize: 8.0,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.center,
+                  child: Text(
+                    'WP(C) No ........................ Of Year 2025',
+                    style: AppTypography.inter(
+                      fontSize: 7.0,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8.0),
+                Text(
+                  'PETITIONER(S):',
+                  style: AppTypography.inter(
+                    fontSize: 7.0,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                Text(
+                  '1. VINOD V V',
+                  style: AppTypography.inter(
+                    fontSize: 7.0,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 4.0),
+                Align(
+                  alignment: Alignment.center,
+                  child: Text(
+                    'VS',
+                    style: AppTypography.inter(
+                      fontSize: 7.0,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4.0),
+                Text(
+                  'RESPONDENT(S):',
+                  style: AppTypography.inter(
+                    fontSize: 7.0,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                Text(
+                  '1. THE KERALA STATE ROAD TRANSPORT CORPORATION\n   AND OTHERS',
+                  style: AppTypography.inter(
+                    fontSize: 7.0,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 8.0),
+                Align(
+                  alignment: Alignment.center,
+                  child: Text(
+                    'MEMORANDUM OF WRIT PETITION (CIVIL) FILED UNDER ARTICLE 226 OF THE CONSTITUTION OF INDIA',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.inter(
+                      fontSize: 6.5,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8.0),
+                Text(
+                  'FILING NATURE : URGENT\nFEES PAID & STATUS - 662 (SUCCESS)\nC.F : 500  Under Schedule II Article 9 (m)(iii) of the Kerala Court Fees...',
+                  style: AppTypography.inter(
+                    fontSize: 6.0,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildHelpTooltip() {
-    return Positioned(
-      bottom: 12.0,
-      left: 12.0,
-      right: 12.0,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
-        decoration: BoxDecoration(
-          color: AppColors.primaryDark.withOpacity(0.9),
-          borderRadius: BorderRadius.circular(8.0),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.touch_app_outlined,
-              size: 16.0,
-              color: AppColors.surfaceWhite,
-            ),
-            const SizedBox(width: 8.0),
-            Expanded(
-              child: Text(
-                'Tap and drag to move the signature box',
-                style: AppTypography.inter(
-                  fontSize: 10.0,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.surfaceWhite,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -701,54 +651,102 @@ class _SignaturePlacementScreenState
   }
 
   Widget _buildActionButtons() {
+    final state = ref.watch(appStateProvider);
+    final activeBoxes = state.placedSignatureBoxes;
+    final selectedSignatory =
+        state.currentDraftSignatories.isNotEmpty && _selectedSignatoryId != null
+        ? state.currentDraftSignatories.firstWhere(
+            (s) => s.id == _selectedSignatoryId,
+          )
+        : null;
+    final positionsCount = activeBoxes
+        .where((b) => b.signatoryId == _selectedSignatoryId)
+        .length;
+
     return Container(
       padding: const EdgeInsets.all(16.0),
-      color: AppColors.surfaceWhite,
-      child: Row(
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceWhite,
+        border: Border(
+          top: BorderSide(color: AppColors.containerBorder, width: 1.0),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            flex: 2,
-            child: OutlinedButton(
-              onPressed: () => Navigator.pop(context),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.accentBurgundy),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.0),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 14.0),
-              ),
-              child: Text(
-                'Back',
+          if (selectedSignatory != null) ...[
+            Text.rich(
+              TextSpan(
+                text: 'Total: ',
                 style: AppTypography.inter(
-                  fontSize: 14.0,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.accentBurgundy,
+                  fontSize: 12.0,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textGrey,
                 ),
+                children: [
+                  TextSpan(
+                    text: '$positionsCount signing positions ',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primaryDark,
+                    ),
+                  ),
+                  const TextSpan(text: 'added for '),
+                  TextSpan(
+                    text: selectedSignatory.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primaryDark,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(width: 12.0),
-          Expanded(
-            flex: 3,
-            child: ElevatedButton(
-              onPressed: _saveRequest,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryDark,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.0),
+            const SizedBox(height: 16.0),
+          ],
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14.0),
+                  ),
+                  child: Text(
+                    'Back',
+                    style: AppTypography.inter(
+                      fontSize: 15.0,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.buttonDarkPurple,
+                    ),
+                  ),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 14.0),
-                elevation: 0.0,
               ),
-              child: Text(
-                'Save',
-                style: AppTypography.inter(
-                  fontSize: 14.0,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.surfaceWhite,
+              const SizedBox(width: 12.0),
+              Expanded(
+                flex: 3,
+                child: ElevatedButton(
+                  onPressed: _saveRequest,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.buttonDarkPurple,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14.0),
+                    elevation: 0.0,
+                  ),
+                  child: Text(
+                    'Save',
+                    style: AppTypography.inter(
+                      fontSize: 14.0,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.surfaceWhite,
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ],
       ),
