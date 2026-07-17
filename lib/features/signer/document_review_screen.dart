@@ -33,21 +33,18 @@ class DocumentReviewScreen extends ConsumerWidget {
           children: [
             _buildHeader(context),
             Expanded(
-              child: Container(
-                margin: const EdgeInsets.all(16.0),
-                padding: const EdgeInsets.all(20.0),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceWhite,
-                  borderRadius: BorderRadius.circular(8.0),
-                  border: Border.all(color: AppColors.containerBorder),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.01),
-                      blurRadius: 4.0,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Container(
+                  padding: const EdgeInsets.all(20.0),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceWhite,
+                    borderRadius: BorderRadius.circular(8.0),
+                    border: Border.all(
+                      color: const Color(0xFF2196F3),
+                      width: 1.5,
                     ),
-                  ],
-                ),
-                child: SingleChildScrollView(
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -107,6 +104,7 @@ class DocumentReviewScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            if (!isReadOnly) _buildBottomBar(context),
           ],
         ),
       ),
@@ -114,7 +112,8 @@ class DocumentReviewScreen extends ConsumerWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return Padding(
+    return Container(
+      color: AppColors.tabBarBackground,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -122,58 +121,57 @@ class DocumentReviewScreen extends ConsumerWidget {
           GestureDetector(
             onTap: () => Navigator.pop(context),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.arrow_back_ios,
-                  size: 16.0,
-                  color: AppColors.primaryDark,
-                ),
-                const SizedBox(width: 4.0),
+                const Icon(Icons.arrow_back, size: 20.0, color: Colors.white),
+                const SizedBox(width: 8.0),
                 Text(
-                  'Back',
+                  'View Petition',
                   style: AppTypography.inter(
-                    fontSize: 14.0,
+                    fontSize: 16.0,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primaryDark,
+                    color: Colors.white,
                   ),
                 ),
               ],
             ),
           ),
-          Text(
-            request.type == 'Petition' ? 'IA//KOB/202' : 'Vakalatnama',
-            style: AppTypography.urbanist(
-              fontSize: 18.0,
+          const Icon(Icons.search, color: Colors.white, size: 24.0),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomBar(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceWhite,
+        border: Border(
+          top: BorderSide(color: AppColors.containerBorder, width: 1.0),
+        ),
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        height: 48.0,
+        child: ElevatedButton(
+          onPressed: () => _openPaymentBottomSheet(context),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.buttonDarkPurple,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8.0),
+            ),
+            elevation: 0.0,
+          ),
+          child: Text(
+            'Proceed',
+            style: AppTypography.inter(
+              fontSize: 15.0,
               fontWeight: FontWeight.w700,
-              color: AppColors.primaryDark,
+              color: AppColors.surfaceWhite,
             ),
           ),
-          if (!isReadOnly)
-            ElevatedButton(
-              onPressed: () => _openPaymentBottomSheet(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.buttonDarkPurple,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20.0),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 8.0,
-                ),
-                elevation: 0.0,
-              ),
-              child: Text(
-                'Proceed',
-                style: AppTypography.inter(
-                  fontSize: 13.0,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.surfaceWhite,
-                ),
-              ),
-            )
-          else
-            const SizedBox(width: 48.0),
-        ],
+        ),
       ),
     );
   }

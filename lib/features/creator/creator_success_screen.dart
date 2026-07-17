@@ -34,82 +34,14 @@ class CreatorSuccessScreen extends ConsumerWidget {
             _buildHeader(context),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24.0,
-                  vertical: 16.0,
-                ),
+                padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
+                    _buildSuccessCard(context, title),
                     const SizedBox(height: 16.0),
-                    _buildSuccessBadge(),
-                    const SizedBox(height: 24.0),
-                    Text(
-                      'Document sent to client',
-                      style: AppTypography.urbanist(
-                        fontSize: 20.0,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primaryDark,
-                      ),
-                    ),
-                    const SizedBox(height: 8.0),
-                    Text(
-                      'Petition sent to client for payment and eSign, they’ll get a secure link',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.inter(
-                        fontSize: 13.0,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.textDarkGrey,
-                      ),
-                    ),
-                    const SizedBox(height: 24.0),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Divider(color: AppColors.dividerGrey),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                          child: Text(
-                            'or',
-                            style: AppTypography.inter(
-                              fontSize: 12.0,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textGrey,
-                            ),
-                          ),
-                        ),
-                        const Expanded(
-                          child: Divider(color: AppColors.dividerGrey),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16.0),
-                    Text(
-                      'You can share it directly below.',
-                      style: AppTypography.inter(
-                        fontSize: 12.0,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textGrey,
-                      ),
-                    ),
-                    const SizedBox(height: 12.0),
-                    _buildShareButton(context, title),
+                    _buildDocumentDetailsCard(title, signatoriesStr),
                     const SizedBox(height: 32.0),
-                    _buildRequestDetailsCard(title, signatoriesStr),
-                    const SizedBox(height: 40.0),
                     _buildBackToDashboardButton(context),
-                    const SizedBox(height: 16.0),
-                    TextButton(
-                      onPressed: () {},
-                      child: Text(
-                        'Need Help?',
-                        style: AppTypography.inter(
-                          fontSize: 13.0,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.accentBurgundy,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -121,26 +53,58 @@ class CreatorSuccessScreen extends ConsumerWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return Padding(
+    return Container(
+      color: AppColors.tabBarBackground,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           GestureDetector(
             onTap: () => Navigator.popUntil(context, (route) => route.isFirst),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.arrow_back_ios,
-                  size: 16.0,
-                  color: AppColors.primaryDark,
-                ),
-                const SizedBox(width: 4.0),
+                const Icon(Icons.arrow_back, size: 20.0, color: Colors.white),
+                const SizedBox(width: 8.0),
                 Text(
                   'Back',
                   style: AppTypography.inter(
-                    fontSize: 14.0,
+                    fontSize: 16.0,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primaryDark,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12.0,
+              vertical: 6.0,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(20.0),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.25),
+                width: 1.0,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.phone_in_talk_outlined,
+                  size: 14.0,
+                  color: Colors.white,
+                ),
+                const SizedBox(width: 6.0),
+                Text(
+                  'Need Help?',
+                  style: AppTypography.inter(
+                    fontSize: 12.0,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
                   ),
                 ),
               ],
@@ -151,162 +115,322 @@ class CreatorSuccessScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSuccessBadge() {
+  Widget _buildSuccessCard(BuildContext context, String title) {
     return Container(
-      width: 72.0,
-      height: 72.0,
-      decoration: BoxDecoration(
-        color: AppColors.successGreen.withOpacity(0.1),
-        shape: BoxShape.circle,
-      ),
-      child: const Icon(
-        Icons.check_circle_outline,
-        size: 40.0,
-        color: AppColors.successGreen,
-      ),
-    );
-  }
-
-  Widget _buildShareButton(BuildContext context, String title) {
-    return ElevatedButton.icon(
-      onPressed: () => _shareDocumentLink(context, title),
-      icon: const Icon(
-        Icons.share_outlined,
-        size: 18.0,
-        color: AppColors.surfaceWhite,
-      ),
-      label: Text(
-        'Share',
-        style: AppTypography.inter(
-          fontSize: 14.0,
-          fontWeight: FontWeight.w600,
-          color: AppColors.surfaceWhite,
-        ),
-      ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primaryDark,
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24.0),
-        ),
-        elevation: 0.0,
-      ),
-    );
-  }
-
-  Widget _buildRequestDetailsCard(String title, String signatories) {
-    return Container(
-      padding: const EdgeInsets.all(16.0),
+      width: double.infinity,
+      padding: const EdgeInsets.all(24.0),
       decoration: BoxDecoration(
         color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: AppColors.containerBorder),
+        border: Border.all(color: AppColors.containerBorder, width: 1.0),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(8.0),
-            decoration: BoxDecoration(
-              color: AppColors.containerFill,
-              borderRadius: BorderRadius.circular(6.0),
+            width: 50.0,
+            height: 50.0,
+            decoration: const BoxDecoration(
+              color: AppColors.successGreen,
+              shape: BoxShape.circle,
             ),
-            child: Row(
-              children: [
-                const Icon(Icons.picture_as_pdf, color: Colors.red, size: 24.0),
-                const SizedBox(width: 8.0),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: AppTypography.inter(
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryDark,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+            child: const Icon(Icons.check, size: 28.0, color: Colors.white),
+          ),
+          const SizedBox(height: 16.0),
+          Text(
+            'Document sent to client',
+            style: AppTypography.urbanist(
+              fontSize: 18.0,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDarkValue,
+            ),
+          ),
+          const SizedBox(height: 12.0),
+          Text(
+            'Petition sent to client for payment and eSign, they’ll get a secure link',
+            textAlign: TextAlign.center,
+            style: AppTypography.inter(
+              fontSize: 13.0,
+              fontWeight: FontWeight.w400,
+              color: AppColors.textGrey,
             ),
           ),
           const SizedBox(height: 16.0),
-          _buildDetailRow('Type', 'Document'),
-          _buildDetailRow('To Be Signed By', signatories),
-          _buildDetailRow('Status', 'Pending', statusBadge: true),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(
-    String label,
-    String value, {
-    bool statusBadge = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
           Text(
-            label,
+            'or',
             style: AppTypography.inter(
               fontSize: 12.0,
               fontWeight: FontWeight.w500,
               color: AppColors.textGrey,
             ),
           ),
-          statusBadge
-              ? Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8.0,
-                    vertical: 4.0,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.highlightOrange.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(4.0),
-                  ),
-                  child: Text(
-                    value,
-                    style: AppTypography.inter(
-                      fontSize: 11.0,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.highlightOrange,
-                    ),
-                  ),
-                )
-              : Text(
-                  value,
-                  style: AppTypography.inter(
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryDark,
-                  ),
-                ),
+          const SizedBox(height: 12.0),
+          Text(
+            'You can share it directly below.',
+            style: AppTypography.inter(
+              fontSize: 13.0,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textGrey,
+            ),
+          ),
+          const SizedBox(height: 16.0),
+          OutlinedButton.icon(
+            onPressed: () => _shareDocumentLink(context, title),
+            icon: const Icon(
+              Icons.share_outlined,
+              size: 16.0,
+              color: AppColors.buttonDarkPurple,
+            ),
+            label: Text(
+              'Share',
+              style: AppTypography.inter(
+                fontSize: 14.0,
+                fontWeight: FontWeight.bold,
+                color: AppColors.buttonDarkPurple,
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(
+                color: AppColors.buttonDarkPurple,
+                width: 1.2,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24.0,
+                vertical: 10.0,
+              ),
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildDocumentDetailsCard(String title, String signatories) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceWhite,
+        borderRadius: BorderRadius.circular(12.0),
+        border: Border.all(color: AppColors.containerBorder, width: 1.0),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 12.0,
+            ),
+            decoration: const BoxDecoration(
+              color: AppColors.primaryDark,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(11.0),
+                topRight: Radius.circular(11.0),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 32.0,
+                  height: 38.0,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4.0),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Expanded(
+                        child: Center(
+                          child: Icon(
+                            Icons.picture_as_pdf,
+                            size: 16.0,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: double.infinity,
+                        height: 10.0,
+                        decoration: const BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.only(
+                            bottomLeft: Radius.circular(3.0),
+                            bottomRight: Radius.circular(3.0),
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'PDF',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 6.0,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12.0),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppTypography.inter(
+                      fontSize: 14.0,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.surfaceWhite,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const Icon(
+                  Icons.more_vert,
+                  color: AppColors.surfaceWhite,
+                  size: 20.0,
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildCardRow(
+                  'Type',
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12.0,
+                      vertical: 6.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF3F4F5),
+                      borderRadius: BorderRadius.circular(16.0),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.local_offer_outlined,
+                          size: 14.0,
+                          color: AppColors.textGrey,
+                        ),
+                        const SizedBox(width: 6.0),
+                        Text(
+                          'Document',
+                          style: AppTypography.inter(
+                            fontSize: 12.0,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textDarkValue,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10.0),
+                _buildCardRow(
+                  'To Be Signed By',
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12.0,
+                      vertical: 6.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF3F4F5),
+                      borderRadius: BorderRadius.circular(16.0),
+                    ),
+                    child: Text(
+                      signatories,
+                      style: AppTypography.inter(
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDarkValue,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10.0),
+                _buildCardRow(
+                  'Status',
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12.0,
+                      vertical: 6.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3E6),
+                      borderRadius: BorderRadius.circular(16.0),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.info,
+                          size: 14.0,
+                          color: Color(0xFFC27605),
+                        ),
+                        const SizedBox(width: 6.0),
+                        Text(
+                          'Pending',
+                          style: AppTypography.inter(
+                            fontSize: 12.0,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFC27605),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCardRow(String label, Widget pill) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 120.0,
+          child: Text(
+            label,
+            style: AppTypography.inter(
+              fontSize: 14.0,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textGrey,
+            ),
+          ),
+        ),
+        pill,
+      ],
     );
   }
 
   Widget _buildBackToDashboardButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
+      height: 48.0,
       child: ElevatedButton(
         onPressed: () => Navigator.popUntil(context, (route) => route.isFirst),
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryDark,
+          backgroundColor: AppColors.buttonDarkPurple,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8.0),
           ),
-          padding: const EdgeInsets.symmetric(vertical: 14.0),
           elevation: 0.0,
         ),
         child: Text(
           'Back To Dashboard',
           style: AppTypography.inter(
             fontSize: 14.0,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: AppColors.surfaceWhite,
           ),
         ),
