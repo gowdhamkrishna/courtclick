@@ -16,7 +16,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   String _activeTab = 'All';
-  String _statusFilter = 'Pending';
+  String _statusFilter = 'Signed';
 
   @override
   Widget build(BuildContext context) {
@@ -31,8 +31,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       return req.status.toLowerCase() == _statusFilter.toLowerCase();
     }).toList();
 
-    final hasItems = state.allRequests.isNotEmpty;
-
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
@@ -40,9 +38,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(hasItems),
-            if (!hasItems) _buildTabSelector(state),
-            _buildStatusFilters(state, hasItems),
+            Container(
+              color: AppColors.tabBarBackground,
+              child: Column(
+                children: [
+                  _buildHeader(),
+                  _buildStatusFilters(),
+                ],
+              ),
+            ),
             Expanded(
               child: filteredRequests.isEmpty
                   ? _buildEmptyState(context)
@@ -54,77 +58,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildHeader(bool hasItems) {
-    if (!hasItems) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.arrow_back_ios,
-                  size: 16.0,
-                  color: AppColors.primaryDark,
-                ),
-                const SizedBox(width: 4.0),
-                Text(
-                  'Back',
-                  style: AppTypography.inter(
-                    fontSize: 14.0,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryDark,
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              'eSign',
-              style: AppTypography.urbanist(
-                fontSize: 18.0,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primaryDark,
-              ),
-            ),
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.search,
-                    size: 22.0,
-                    color: AppColors.primaryDark,
-                  ),
-                  onPressed: () {},
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                const SizedBox(width: 16.0),
-                IconButton(
-                  icon: const Icon(
-                    Icons.menu,
-                    size: 22.0,
-                    color: AppColors.primaryDark,
-                  ),
-                  onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Container(
-      color: AppColors.tabBarBackground,
-      padding: const EdgeInsets.only(
-        left: 16.0,
-        right: 16.0,
-        top: 16.0,
-        bottom: 12.0,
-      ),
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 12.0, bottom: 4.0),
       child: Row(
         children: [
           GestureDetector(
@@ -135,8 +71,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             },
             child: const Icon(
               Icons.arrow_back,
-              color: AppColors.surfaceWhite,
               size: 24.0,
+              color: AppColors.surfaceWhite,
             ),
           ),
           const SizedBox(width: 12.0),
@@ -226,43 +162,36 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildStatusFilters(AppStateData state, bool hasItems) {
-    if (_activeTab != 'All') return const SizedBox.shrink();
-
-    final signedCount = state.allRequests
-        .where((r) => r.status == 'Signed')
-        .length;
+  Widget _buildStatusFilters() {
+    final state = ref.watch(appStateProvider);
     final pendingCount = state.allRequests
         .where((r) => r.status == 'Pending')
+        .length;
+    final signedCount = state.allRequests
+        .where((r) => r.status == 'Signed')
         .length;
     final failedCount = state.allRequests
         .where((r) => r.status == 'Failed')
         .length;
 
     return Container(
+      color: AppColors.tabBarBackground,
       height: 49.0,
-      color: hasItems ? AppColors.tabBarBackground : Colors.transparent,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 8.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildFilterItem('Pending', 'Pending $pendingCount', hasItems),
-          _buildFilterItem('Signed', 'Signed $signedCount', hasItems),
-          _buildFilterItem('Failed', 'Failed $failedCount', hasItems),
+          _buildFilterItem('Pending', 'Pending $pendingCount'),
+          const SizedBox(width: 12.0),
+          _buildFilterItem('Signed', 'Signed $signedCount'),
+          const SizedBox(width: 12.0),
+          _buildFilterItem('Failed', 'Failed $failedCount'),
         ],
       ),
     );
   }
 
-  Widget _buildFilterItem(String value, String label, bool hasItems) {
+  Widget _buildFilterItem(String value, String label) {
     final isActive = _statusFilter == value;
-    Color fgColor;
-    if (isActive) {
-      fgColor = AppColors.textLightPurple;
-    } else {
-      fgColor = hasItems ? AppColors.accentLavender : AppColors.textGrey;
-    }
-
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -282,7 +211,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           style: AppTypography.inter(
             fontSize: 12.0,
             fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
-            color: fgColor,
+            color: isActive ? AppColors.textLightPurple : AppColors.textGrey,
           ),
         ),
       ),
@@ -401,35 +330,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           );
         }
         final request = requests[index];
-        final isFirstCard =
-            requests.isNotEmpty && requests.first.id == request.id;
-        return _buildRequestCard(context, request, isFirstCard);
+        return _buildRequestCard(context, request);
       },
     );
   }
 
-  Widget _buildRequestCard(
-    BuildContext context,
-    DocumentRequest request,
-    bool isFirstCard,
-  ) {
+  Widget _buildRequestCard(BuildContext context, DocumentRequest request) {
     final isPending = request.status == 'Pending';
     final isSigned = request.status == 'Signed';
     final isFailed = request.status == 'Failed';
-
-    Color statusBg = const Color(0xFFFFFBF2D5);
-    Color statusFg = const Color(0xFFC27605);
-    IconData statusIcon = Icons.info;
-
-    if (isSigned) {
-      statusBg = const Color(0xFFE1EEE5);
-      statusFg = AppColors.successGreen;
-      statusIcon = Icons.check_circle;
-    } else if (isFailed) {
-      statusBg = const Color(0xFFFFEEEE);
-      statusFg = Colors.red;
-      statusIcon = Icons.cancel;
-    }
+    final requests = ref.watch(appStateProvider).allRequests;
+    final isFirstCard = requests.indexOf(request) == 0;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16.0),
@@ -437,22 +348,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(color: AppColors.containerBorder, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 4.0,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Card Header with Black/Dark Background
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12.0,
-              vertical: 10.0,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
             decoration: const BoxDecoration(
               color: AppColors.primaryDark,
               borderRadius: BorderRadius.only(
@@ -461,52 +363,36 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  width: 26.0,
-                  height: 32.0,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceWhite,
-                    borderRadius: BorderRadius.circular(4.0),
-                    border: Border.all(color: Colors.red, width: 1.0),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.picture_as_pdf,
+                Row(
+                  children: [
+                    // Styled PDF Badge (Red container with PDF text inside)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+                      decoration: BoxDecoration(
                         color: Colors.red,
-                        size: 14.0,
+                        borderRadius: BorderRadius.circular(4.0),
                       ),
-                      Container(
-                        color: Colors.red,
-                        width: double.infinity,
-                        height: 8.0,
-                        alignment: Alignment.center,
-                        child: const Text(
-                          'PDF',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 5.0,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      child: Text(
+                        'PDF',
+                        style: AppTypography.inter(
+                          fontSize: 9.0,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.surfaceWhite,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10.0),
-                Expanded(
-                  child: Text(
-                    request.title,
-                    style: AppTypography.inter(
-                      fontSize: 13.0,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.surfaceWhite,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                    const SizedBox(width: 12.0),
+                    Text(
+                      request.title,
+                      style: AppTypography.inter(
+                        fontSize: 14.0,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.surfaceWhite,
+                      ),
+                    ),
+                  ],
                 ),
                 const Icon(
                   Icons.more_vert,
@@ -516,85 +402,37 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ],
             ),
           ),
+          // Card Body
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildCardMetaRow(
-                  'Type',
-                  const Icon(
-                    Icons.local_offer,
-                    size: 12.0,
-                    color: AppColors.textDarkValue,
-                  ),
-                  request.type,
+                _buildCardRow('Type', _buildTypePill(request.type)),
+                _buildCardRow('Initiated By', _buildInitiatedByPill(request.initiatorName)),
+                _buildCardRow(
+                  isSigned ? 'Date Signed' : 'Date Signed', // matching figma mockup "Date Signed" for all
+                  _buildDatePill(isSigned ? request.dateSigned : '--/--/----'),
                 ),
-                _buildCardMetaRow(
-                  'Initiated By',
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8.0),
-                    child: Image.network(
-                      'https://randomuser.me/api/portraits/men/47.jpg',
-                      width: 16.0,
-                      height: 16.0,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        width: 16.0,
-                        height: 16.0,
-                        color: AppColors.accentBurgundy,
-                        alignment: Alignment.center,
-                        child: const Text(
-                          'V',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 8.0,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  request.initiatorName,
-                ),
-                _buildCardMetaRow(
-                  'Date Signed',
-                  const Icon(
-                    Icons.calendar_month,
-                    size: 12.0,
-                    color: AppColors.textDarkValue,
-                  ),
-                  isSigned ? request.dateSigned : '--/--/----',
-                ),
-                _buildCardMetaRow(
-                  'Status',
-                  Icon(statusIcon, size: 12.0, color: statusFg),
-                  request.status,
-                  bg: statusBg,
-                  fg: statusFg,
-                ),
+                _buildCardRow('Status', _buildStatusPill(request.status)),
                 const SizedBox(height: 16.0),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    OutlinedButton(
+                
+                // Action Buttons
+                if (isPending) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
                       onPressed: () {
-                        ref
-                            .read(appStateProvider.notifier)
-                            .setActiveRequest(request);
+                        ref.read(appStateProvider.notifier).setActiveRequest(request);
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) =>
-                                InvitationDetailsScreen(request: request),
+                            builder: (context) => InvitationDetailsScreen(request: request),
                           ),
                         );
                       },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(
-                          color: AppColors.esignRequestsBackground,
-                          width: 1.5,
-                        ),
+                        side: const BorderSide(color: AppColors.buttonDarkPurple),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8.0),
                         ),
@@ -603,29 +441,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       child: Text(
                         'View Petition',
                         style: AppTypography.inter(
-                          fontSize: 13.0,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.esignRequestsBackground,
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.buttonDarkPurple,
                         ),
                       ),
                     ),
-                    if (isPending && isFirstCard) ...[
-                      const SizedBox(height: 8.0),
-                      ElevatedButton(
+                  ),
+                  if (isFirstCard) ...[
+                    const SizedBox(height: 12.0),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
                         onPressed: () {
-                          ref
-                              .read(appStateProvider.notifier)
-                              .setActiveRequest(request);
+                          ref.read(appStateProvider.notifier).setActiveRequest(request);
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  InvitationDetailsScreen(request: request),
+                              builder: (context) => InvitationDetailsScreen(request: request),
                             ),
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.esignRequestsBackground,
+                          backgroundColor: AppColors.buttonDarkPurple,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8.0),
                           ),
@@ -635,54 +473,112 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(
-                              Icons.draw_outlined,
-                              size: 16.0,
-                              color: AppColors.surfaceWhite,
-                            ),
-                            const SizedBox(width: 8.0),
+                            const Icon(Icons.edit_note, size: 18.0, color: AppColors.surfaceWhite),
+                            const SizedBox(width: 6.0),
                             Text(
                               'Sign Document',
                               style: AppTypography.inter(
-                                fontSize: 13.0,
-                                fontWeight: FontWeight.bold,
+                                fontSize: 14.0,
+                                fontWeight: FontWeight.w700,
                                 color: AppColors.surfaceWhite,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ] else if (isSigned) ...[
-                      const SizedBox(height: 8.0),
-                      ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Downloading document PDF...'),
-                              duration: Duration(seconds: 1),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.successGreen,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8.0),
+                    ),
+                  ],
+                ] else if (isSigned) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        ref.read(appStateProvider.notifier).setActiveRequest(request);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => InvitationDetailsScreen(request: request),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          elevation: 0.0,
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.buttonDarkPurple),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0),
                         ),
-                        child: Text(
-                          'Download Copy',
-                          style: AppTypography.inter(
-                            fontSize: 13.0,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.surfaceWhite,
-                          ),
+                        padding: const EdgeInsets.symmetric(vertical: 12.0),
+                      ),
+                      child: Text(
+                        'View Petition',
+                        style: AppTypography.inter(
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.buttonDarkPurple,
                         ),
                       ),
-                    ],
-                  ],
-                ),
+                    ),
+                  ),
+                  const SizedBox(height: 12.0),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Downloading document PDF...'),
+                            duration: Duration(seconds: 1),
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.successGreen,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12.0),
+                        elevation: 0.0,
+                      ),
+                      child: Text(
+                        'Download Copy',
+                        style: AppTypography.inter(
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.surfaceWhite,
+                        ),
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        ref.read(appStateProvider.notifier).setActiveRequest(request);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => InvitationDetailsScreen(request: request),
+                          ),
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.buttonDarkPurple),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12.0),
+                      ),
+                      child: Text(
+                        'View Petition',
+                        style: AppTypography.inter(
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.buttonDarkPurple,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -691,13 +587,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildCardMetaRow(
-    String label,
-    Widget icon,
-    String valueText, {
-    Color? bg,
-    Color? fg,
-  }) {
+  Widget _buildCardRow(String label, Widget pill) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Row(
@@ -711,29 +601,128 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               color: AppColors.textGrey,
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10.0,
-              vertical: 4.0,
+          pill,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTypePill(String type) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+      decoration: BoxDecoration(
+        color: AppColors.containerFill,
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.local_offer_outlined, size: 12.0, color: AppColors.textDarkValue),
+          const SizedBox(width: 4.0),
+          Text(
+            type,
+            style: AppTypography.inter(
+              fontSize: 12.0,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textDarkValue,
             ),
-            decoration: BoxDecoration(
-              color: bg ?? const Color(0xFFF3F4F5),
-              borderRadius: BorderRadius.circular(16.0),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInitiatedByPill(String name) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+      decoration: BoxDecoration(
+        color: AppColors.containerFill,
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8.0),
+            child: Image.network(
+              'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80',
+              width: 16.0,
+              height: 16.0,
+              fit: BoxFit.cover,
+              errorBuilder: (c, e, s) => const Icon(Icons.account_circle, size: 16.0, color: AppColors.textGrey),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                icon,
-                const SizedBox(width: 6.0),
-                Text(
-                  valueText,
-                  style: AppTypography.inter(
-                    fontSize: 11.0,
-                    fontWeight: FontWeight.bold,
-                    color: fg ?? AppColors.textDarkValue,
-                  ),
-                ),
-              ],
+          ),
+          const SizedBox(width: 6.0),
+          Text(
+            name,
+            style: AppTypography.inter(
+              fontSize: 12.0,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textDarkValue,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDatePill(String date) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+      decoration: BoxDecoration(
+        color: AppColors.containerFill,
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.calendar_today_outlined, size: 12.0, color: AppColors.textDarkValue),
+          const SizedBox(width: 4.0),
+          Text(
+            date,
+            style: AppTypography.inter(
+              fontSize: 12.0,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textDarkValue,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusPill(String status) {
+    Color bg = const Color(0xFFFFF5E7);
+    Color fg = const Color(0xFFC27605);
+    IconData icon = Icons.info_outline;
+
+    if (status == 'Signed') {
+      bg = const Color(0xFFE1EEE5);
+      fg = AppColors.successGreen;
+      icon = Icons.check_circle_outline;
+    } else if (status == 'Failed') {
+      bg = const Color(0xFFF0E6E6);
+      fg = const Color(0xFFEF0A0A);
+      icon = Icons.error_outline;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12.0, color: fg),
+          const SizedBox(width: 4.0),
+          Text(
+            status,
+            style: AppTypography.inter(
+              fontSize: 12.0,
+              fontWeight: FontWeight.w600,
+              color: fg,
             ),
           ),
         ],
