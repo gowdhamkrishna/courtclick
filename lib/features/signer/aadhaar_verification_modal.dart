@@ -1,249 +1,73 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/constants/colors.dart';
 import '../../core/constants/typography.dart';
 import '../../state/app_state.dart';
 import 'otp_verification_modal.dart';
 
 class AadhaarVerificationModal extends ConsumerStatefulWidget {
+  const AadhaarVerificationModal({super.key, required this.request});
   final DocumentRequest request;
 
-  const AadhaarVerificationModal({Key? key, required this.request})
-    : super(key: key);
-
   @override
-  ConsumerState<AadhaarVerificationModal> createState() =>
-      _AadhaarVerificationModalState();
+  ConsumerState<AadhaarVerificationModal> createState() => _AadhaarVerificationModalState();
 }
 
-class _AadhaarVerificationModalState
-    extends ConsumerState<AadhaarVerificationModal> {
-  final _field1Controller = TextEditingController();
-  final _field2Controller = TextEditingController();
-  final _field3Controller = TextEditingController();
-
-  final _focusNode1 = FocusNode();
-  final _focusNode2 = FocusNode();
-  final _focusNode3 = FocusNode();
-
+class _AadhaarVerificationModalState extends ConsumerState<AadhaarVerificationModal> {
+  final _controllers = List.generate(3, (_) => TextEditingController());
+  final _focusNodes = List.generate(3, (_) => FocusNode());
   bool _hasError = false;
 
   @override
   void dispose() {
-    _field1Controller.dispose();
-    _field2Controller.dispose();
-    _field3Controller.dispose();
-    _focusNode1.dispose();
-    _focusNode2.dispose();
-    _focusNode3.dispose();
+    for (final controller in _controllers) { controller.dispose(); }
+    for (final node in _focusNodes) { node.dispose(); }
     super.dispose();
   }
 
-  void _verifyAadhaar() {
-    final block1 = _field1Controller.text;
-    final block2 = _field2Controller.text;
-    final block3 = _field3Controller.text;
-
-    if (block1.length != 4 || block2.length != 4 || block3.length != 4) {
-      setState(() {
-        _hasError = true;
-      });
+  void _verify() {
+    if (_controllers.any((controller) => controller.text.length != 4)) {
+      setState(() => _hasError = true);
       return;
     }
-
-    setState(() {
-      _hasError = false;
-    });
-
     ref.read(appStateProvider.notifier).setAadhaarVerified(true);
-
     Navigator.pop(context);
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => OtpVerificationModal(request: widget.request),
-    );
+    showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (_) => OtpVerificationModal(request: widget.request));
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceWhite,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16.0)),
+  Widget build(BuildContext context) => Container(
+    decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+    padding: EdgeInsets.only(left: 16, right: 16, top: 32, bottom: MediaQuery.of(context).viewInsets.bottom + 24),
+    child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Verify your Aadhaar', style: AppTypography.inter(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textDarkValue)),
+      const SizedBox(height: 7),
+      Text('Please enter your Aadhaar —\nthis is a mandatory process.', style: AppTypography.inter(fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.textDarkGrey).copyWith(height: 1.45)),
+      const SizedBox(height: 36),
+      RichText(text: TextSpan(style: AppTypography.inter(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textGrey), children: const [TextSpan(text: 'Aadhaar Number '), TextSpan(text: '*', style: TextStyle(color: Color(0xffd42d2d)))])),
+      const SizedBox(height: 8),
+      Row(
+        children: List.generate(
+          3,
+          (index) => Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(right: index == 2 ? 0 : 6),
+              child: _block(index),
+            ),
+          ),
+        ),
       ),
-      padding: EdgeInsets.only(
-        left: 24.0,
-        right: 24.0,
-        top: 8.0,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24.0,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 50.0,
-              height: 2.0,
-              margin: const EdgeInsets.symmetric(vertical: 8.0),
-              color: AppColors.accentLavender,
-            ),
-          ),
-          const SizedBox(height: 12.0),
-          Text(
-            'Verify your Aadhaar',
-            style: AppTypography.urbanist(
-              fontSize: 16.0,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryDark,
-            ),
-          ),
-          const SizedBox(height: 6.0),
-          Text(
-            'Please enter your Aadhaar — this is a mandatory process.',
-            style: AppTypography.inter(
-              fontSize: 13.0,
-              fontWeight: FontWeight.w400,
-              color: AppColors.textDarkGrey,
-            ),
-          ),
-          const SizedBox(height: 24.0),
-          Text(
-            'Aadhaar Number *',
-            style: AppTypography.helveticaNeue(
-              fontSize: 14.0,
-              fontWeight: FontWeight.w500,
-              color: AppColors.primaryDark,
-            ),
-          ),
-          const SizedBox(height: 8.0),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildDigitBlock(
-                _field1Controller,
-                _focusNode1,
-                _focusNode2,
-                null,
-              ),
-              _buildDigitBlock(
-                _field2Controller,
-                _focusNode2,
-                _focusNode3,
-                _focusNode1,
-              ),
-              _buildDigitBlock(
-                _field3Controller,
-                _focusNode3,
-                null,
-                _focusNode2,
-              ),
-            ],
-          ),
-          if (_hasError) ...[
-            const SizedBox(height: 8.0),
-            Text(
-              'Aadhaar number must contain 12 digits',
-              style: AppTypography.inter(
-                fontSize: 12.0,
-                fontWeight: FontWeight.w500,
-                color: Colors.red,
-              ),
-            ),
-          ],
-          const SizedBox(height: 24.0),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.accentBurgundy),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 14.0),
-                  ),
-                  child: Text(
-                    'Cancel',
-                    style: AppTypography.inter(
-                      fontSize: 14.0,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.accentBurgundy,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12.0),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: _verifyAadhaar,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.buttonDarkPurple,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 14.0),
-                    elevation: 0.0,
-                  ),
-                  child: Text(
-                    'Verify',
-                    style: AppTypography.inter(
-                      fontSize: 14.0,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.surfaceWhite,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+      if (_hasError) Padding(padding: const EdgeInsets.only(top: 7), child: Text('Aadhaar number must contain 12 digits', style: AppTypography.inter(fontSize: 11, fontWeight: FontWeight.w500, color: const Color(0xffd42d2d)))),
+      const SizedBox(height: 40),
+      SizedBox(width: double.infinity, height: 48, child: ElevatedButton(onPressed: _verify, style: ElevatedButton.styleFrom(backgroundColor: AppColors.buttonDarkPurple, foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7))), child: Text('Verify', style: AppTypography.inter(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)))),
+    ])),
+  );
 
-  Widget _buildDigitBlock(
-    TextEditingController controller,
-    FocusNode focusNode,
-    FocusNode? nextFocus,
-    FocusNode? prevFocus,
-  ) {
-    return Container(
-      width: 96.0,
-      height: 48.0,
-      decoration: BoxDecoration(
-        color: AppColors.lightGrey,
-        borderRadius: BorderRadius.circular(8.0),
-        border: Border.all(color: AppColors.containerBorder),
-      ),
-      child: TextField(
-        controller: controller,
-        focusNode: focusNode,
-        maxLength: 4,
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        style: AppTypography.urbanist(
-          fontSize: 16.0,
-          fontWeight: FontWeight.w700,
-          color: AppColors.primaryDark,
-        ),
-        decoration: const InputDecoration(
-          counterText: '',
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(vertical: 4.0),
-        ),
-        onChanged: (value) {
-          if (value.length == 4 && nextFocus != null) {
-            nextFocus.requestFocus();
-          }
-          if (value.isEmpty && prevFocus != null) {
-            prevFocus.requestFocus();
-          }
-        },
-      ),
-    );
-  }
+  Widget _block(int index) => SizedBox(height: 49, child: TextField(
+    controller: _controllers[index], focusNode: _focusNodes[index], maxLength: 4, keyboardType: TextInputType.number, obscureText: true, obscuringCharacter: '•', textAlign: TextAlign.center,
+    style: AppTypography.inter(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textGrey),
+    decoration: InputDecoration(counterText: '', hintText: '••••', hintStyle: const TextStyle(letterSpacing: 3, color: Color(0xff918a8e)), contentPadding: const EdgeInsets.symmetric(vertical: 12), filled: true, fillColor: const Color(0xfffdfdfd), border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xffeadfe5))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xffeadfe5))), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.headerBurgundy))),
+    onChanged: (value) { if (value.length == 4 && index < 2) _focusNodes[index + 1].requestFocus(); },
+  ));
 }
