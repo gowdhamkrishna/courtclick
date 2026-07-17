@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/typography.dart';
 import '../../state/app_state.dart';
+import '../../core/widgets/purple_app_bar.dart';
 
 class CreatorSuccessScreen extends ConsumerWidget {
   const CreatorSuccessScreen({Key? key}) : super(key: key);
@@ -31,7 +32,44 @@ class CreatorSuccessScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(context),
+            PurpleAppBar(
+              backText: 'Back',
+              onBackPressed: () =>
+                  Navigator.popUntil(context, (route) => route.isFirst),
+              rightAction: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12.0,
+                  vertical: 6.0,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(20.0),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.25),
+                    width: 1.0,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.phone_in_talk_outlined,
+                      size: 14.0,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 6.0),
+                    Text(
+                      'Need Help?',
+                      style: AppTypography.inter(
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
@@ -48,69 +86,6 @@ class CreatorSuccessScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Container(
-      color: AppColors.tabBarBackground,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.popUntil(context, (route) => route.isFirst),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.arrow_back, size: 20.0, color: Colors.white),
-                const SizedBox(width: 8.0),
-                Text(
-                  'Back',
-                  style: AppTypography.inter(
-                    fontSize: 16.0,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12.0,
-              vertical: 6.0,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(20.0),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.25),
-                width: 1.0,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.phone_in_talk_outlined,
-                  size: 14.0,
-                  color: Colors.white,
-                ),
-                const SizedBox(width: 6.0),
-                Text(
-                  'Need Help?',
-                  style: AppTypography.inter(
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

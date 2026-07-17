@@ -4,6 +4,7 @@ import '../../core/constants/colors.dart';
 import '../../core/constants/typography.dart';
 import '../../state/app_state.dart';
 import 'document_review_screen.dart';
+import '../../core/widgets/purple_app_bar.dart';
 
 class InvitationDetailsScreen extends ConsumerWidget {
   final DocumentRequest request;
@@ -31,7 +32,7 @@ class InvitationDetailsScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(context),
+            const PurpleAppBar(backText: 'Back'),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
@@ -71,35 +72,6 @@ class InvitationDetailsScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Container(
-      color: AppColors.tabBarBackground,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.arrow_back, size: 20.0, color: Colors.white),
-                const SizedBox(width: 8.0),
-                Text(
-                  'Back',
-                  style: AppTypography.inter(
-                    fontSize: 16.0,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

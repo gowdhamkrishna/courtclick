@@ -4,6 +4,7 @@ import '../../core/constants/colors.dart';
 import '../../core/constants/typography.dart';
 import '../../state/app_state.dart';
 import 'creator_success_screen.dart';
+import '../../core/widgets/purple_app_bar.dart';
 
 class SignaturePlacementScreen extends ConsumerStatefulWidget {
   const SignaturePlacementScreen({Key? key}) : super(key: key);
@@ -184,51 +185,20 @@ class _SignaturePlacementScreenState
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
+            const PurpleAppBar(
+              backText: 'Back',
+              centerTitle: 'Mark Sign Box',
+              rightAction: Icon(
+                Icons.more_vert,
+                color: Colors.white,
+                size: 20.0,
+              ),
+            ),
             _buildSignatoryHorizontalList(signatories, activeBoxes),
             Expanded(child: _buildCanvasArea(activeBoxes)),
             _buildActionButtons(),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      color: AppColors.tabBarBackground,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.arrow_back, size: 20.0, color: Colors.white),
-                const SizedBox(width: 8.0),
-                Text(
-                  'Back',
-                  style: AppTypography.inter(
-                    fontSize: 16.0,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            'Mark Sign Box',
-            style: AppTypography.urbanist(
-              fontSize: 18.0,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-            ),
-          ),
-          const Icon(Icons.more_vert, color: Colors.white, size: 20.0),
-        ],
       ),
     );
   }

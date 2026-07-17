@@ -4,6 +4,8 @@ import 'package:uuid/uuid.dart';
 import '../../core/constants/colors.dart';
 import '../../core/constants/typography.dart';
 import '../../state/app_state.dart';
+import '../../core/widgets/purple_app_bar.dart';
+
 import 'signatory_list_screen.dart';
 
 class SignatoryDetailsScreen extends ConsumerStatefulWidget {
@@ -228,7 +230,7 @@ class _SignatoryDetailsScreenState
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
+            const PurpleAppBar(backText: 'Back'),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
@@ -290,37 +292,6 @@ class _SignatoryDetailsScreenState
                     ],
                   ),
                 ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      height: 56.0,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      color: AppColors.tabBarBackground,
-      alignment: Alignment.centerLeft,
-      child: GestureDetector(
-        onTap: () => Navigator.pop(context),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 18.0,
-              color: Colors.white,
-            ),
-            const SizedBox(width: 7.0),
-            Text(
-              'Back',
-              style: AppTypography.inter(
-                fontSize: 15.0,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
               ),
             ),
           ],
